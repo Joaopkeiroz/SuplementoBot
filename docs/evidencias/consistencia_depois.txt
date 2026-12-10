@@ -1,0 +1,7 @@
+# Validação de consistência DEPOIS de atualizar os CLAUDE.md (TP4)
+
+$ cd agent1 && uv run pytest -q
+42 passed in 2.22s
+
+$ cd agent2 && uv run pytest -q
+31 passed in 1.83s

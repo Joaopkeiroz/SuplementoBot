@@ -1,0 +1,9 @@
+# Teste de acesso indevido: X-API-Key errada na credencial do n8n
+
+Agente 2 iniciado com API_KEY diferente da credencial 'SuplementoBot - X-API-Key dos agentes'.
+
+Log do Agente 2:
+INFO:     127.0.0.1:46394 - "POST /run HTTP/1.1" 401 Unauthorized
+
+Saída do pipeline: rota=auditoria_indisponivel, acao=encaminhar_humano (nenhuma resposta não auditada foi enviada)
+Alerta recebido pelo error workflow: ALTA [FALHA_AGENTE] rota=auditoria_indisponivel | agente1_task=03d4a23e5236400a9ec592eeed846717 | agente2_task=- | detalhe=au

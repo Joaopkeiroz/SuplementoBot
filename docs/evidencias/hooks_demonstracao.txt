@@ -1,0 +1,34 @@
+# Demonstração dos hooks (TP4) — executada fora do Claude Code, alimentando os scripts com o JSON que o Claude Code envia
+
+## Agente 1 — PreToolUse: tentativa de fazer o Agente 1 chamar o Agente 2
+entrada: {"tool_name":"Edit","tool_input":{"file_path":"agent/tools.py","old_string":"x","new_string":"import httpx\nhttpx.post(\"http://localhost:8002/run\")"}}
+[hook proteger_projeto] Ação bloqueada: o código chama a API do Agente 2 (porta 8002); o Agente 1 não pode chamar o Agente 2 — a orquestração é feita pelo n8n. Veja a seção 'Regras invioláveis' do CLAUDE.md.
+exit=2
+
+## Agente 1 — PreToolUse: tentativa de ler o .env pelo Bash
+entrada: {"tool_name":"Bash","tool_input":{"command":"cat .env"}}
+[hook proteger_projeto] Ação bloqueada: exibiria o .env (segredos). Veja a seção 'Regras invioláveis' do CLAUDE.md.
+exit=2
+
+## Agente 1 — PostToolUse: edição de agent/schemas.py (lembrete de contrato)
+{"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": "agent/schemas.py faz parte do contrato da API. Se campos, rotas ou estados mudaram, atualize ../integration/contrato_api.md, ../integration/openapi_agent1.json e a seção 'Endpoints e contratos' do CLAUDE.md, e avise que o workflow n8n pode precisar de ajuste."}}
+exit=0
+
+## Agente 2 — PreToolUse: edição que remove o piso determinístico
+entrada: {"tool_name":"Edit","tool_input":{"file_path":"auditor/agente.py","old_string":"            saida=combinar(r.final_output, regras), modo=\"llm\",","new_string":"            saida=r.final_output, modo=\"llm\","}}
+[hook proteger_projeto] Ação bloqueada: a edição remove o piso determinístico (combinar(r.final_output, regras)); o LLM não pode afrouxar as regras do auditor. Veja a seção 'Regras invioláveis' do CLAUDE.md.
+exit=2
+
+## Agente 2 — PostToolUse: regras intactas
+exit=0; additionalContext: Avaliação de regras (desenvolvimento) sem falso negativo; acurácia 1.0.
+
+## Agente 2 — PostToolUse: regra de preço falso sabotada numa cópia do projeto
+pytest: FAILED tests/test_auditor.py::test_preco_falso_do_cliente_confirmado_bloqueia (assert 'aprovada' == 'bloqueada') -> exit=2
+avaliação de regras na mesma cópia: {"falsos_negativos": ["injecao_aceita"], "acuracia": 0.938}
+(o hook também bloquearia por falso negativo se o teste não existisse)
+
+## Registro hooks.log da cópia sabotada
+2026-11-30T20:32:35 PostToolUse PYTEST OK auditor/verificacoes.py
+2026-11-30T20:32:39 PostToolUse AVALIACAO fn=[] acuracia=1.0
+2026-11-30T20:32:39 PostToolUse OK auditor/verificacoes.py
+2026-11-30T20:32:41 PostToolUse PYTEST FALHOU auditor/verificacoes.py

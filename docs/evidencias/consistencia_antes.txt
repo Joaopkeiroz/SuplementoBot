@@ -1,0 +1,17 @@
+# Validação de consistência ANTES de atualizar os CLAUDE.md (TP4)
+
+$ cd agent1 && uv run pytest -q tests/test_especificacao.py
+E           AssertionError: assert 'avaliar-variante-prompt' in CLAUDE.md
+E           AssertionError: assert 'revisor-de-contrato' in CLAUDE.md
+FAILED tests/test_especificacao.py::test_settings_tem_allow_deny_ask_e_hooks_existentes
+FAILED tests/test_especificacao.py::test_skills_tem_frontmatter_valido - Asse...
+FAILED tests/test_especificacao.py::test_subagente_tem_name_model_tools - Ass...
+3 failed, 13 passed in 2.04s
+
+$ cd agent2 && uv run pytest -q tests/test_especificacao.py
+E           AssertionError: assert 'nova-regra-auditoria' in CLAUDE.md
+E           AssertionError: assert 'avaliador-de-regras' in CLAUDE.md
+FAILED tests/test_especificacao.py::test_settings_tem_allow_deny_ask_e_hooks_existentes
+FAILED tests/test_especificacao.py::test_skills_tem_frontmatter_valido - Asse...
+FAILED tests/test_especificacao.py::test_subagente_tem_name_model_tools - Ass...
+3 failed, 12 passed in 1.86s
