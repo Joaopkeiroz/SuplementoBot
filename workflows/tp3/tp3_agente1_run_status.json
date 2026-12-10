@@ -1,0 +1,286 @@
+{
+  "name": "TP3 - Agente 1 (SuplementoBot) - run + status",
+  "nodes": [
+    {
+      "id": "tp3agente1wf001-trigger",
+      "name": "Iniciar (Manual Trigger)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "tp3agente1wf001-set",
+      "name": "Dados da requisição",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a0",
+              "name": "base_url",
+              "value": "http://localhost:8001",
+              "type": "string"
+            },
+            {
+              "id": "a1",
+              "name": "mensagem",
+              "value": "Quanto custa o Top Whey 3W?",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "session_id",
+              "value": "n8n-demo",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "tp3agente1wf001-run",
+      "name": "POST /run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.base_url }}/run",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mensagem: $json.mensagem, session_id: $json.session_id }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "tp3agente1wf001-wait",
+      "name": "Aguardar 2s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        300
+      ],
+      "webhookId": "tp3agente1wf001-wait-hook",
+      "parameters": {
+        "amount": 2
+      }
+    },
+    {
+      "id": "tp3agente1wf001-status",
+      "name": "GET /status/{task_id}",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Dados da requisição').first().json.base_url }}/status/{{ $('POST /run').first().json.body.task_id }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "tp3agente1wf001-if",
+      "name": "Ainda pending?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "pending",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c2",
+              "leftValue": "={{ $runIndex }}",
+              "rightValue": 15,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "tp3agente1wf001-out",
+      "name": "Resposta capturada",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1320,
+        400
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "o1",
+              "name": "http_status_run",
+              "value": "={{ $('POST /run').first().json.statusCode }}",
+              "type": "number"
+            },
+            {
+              "id": "o2",
+              "name": "task_id",
+              "value": "={{ $json.task_id }}",
+              "type": "string"
+            },
+            {
+              "id": "o3",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "o4",
+              "name": "resultado",
+              "value": "={{ $json.resultado }}",
+              "type": "object"
+            },
+            {
+              "id": "o5",
+              "name": "erro",
+              "value": "={{ $json.erro }}",
+              "type": "string"
+            },
+            {
+              "id": "o6",
+              "name": "duracao_s",
+              "value": "={{ $json.duracao_s }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Iniciar (Manual Trigger)": {
+      "main": [
+        [
+          {
+            "node": "Dados da requisição",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados da requisição": {
+      "main": [
+        [
+          {
+            "node": "POST /run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /run": {
+      "main": [
+        [
+          {
+            "node": "Aguardar 2s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar 2s": {
+      "main": [
+        [
+          {
+            "node": "GET /status/{task_id}",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /status/{task_id}": {
+      "main": [
+        [
+          {
+            "node": "Ainda pending?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ainda pending?": {
+      "main": [
+        [
+          {
+            "node": "Aguardar 2s",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resposta capturada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "id": "tp3agente1wf001",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}

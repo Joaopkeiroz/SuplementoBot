@@ -1,0 +1,51 @@
+{
+  "workflow": "agente1",
+  "status_execucao_n8n": "success",
+  "inicio": "2026-11-26T19:26:56.818Z",
+  "fim": "2026-11-26T19:26:58.915Z",
+  "nos_executados": [
+    {
+      "no": "Iniciar (Manual Trigger)",
+      "execucoes": 1,
+      "status": "success"
+    },
+    {
+      "no": "Dados da requisição",
+      "execucoes": 1,
+      "status": "success"
+    },
+    {
+      "no": "POST /run",
+      "execucoes": 1,
+      "status": "success"
+    },
+    {
+      "no": "Aguardar 2s",
+      "execucoes": 1,
+      "status": "success"
+    },
+    {
+      "no": "GET /status/{task_id}",
+      "execucoes": 1,
+      "status": "success"
+    },
+    {
+      "no": "Ainda pending?",
+      "execucoes": 1,
+      "status": "success"
+    },
+    {
+      "no": "Resposta capturada",
+      "execucoes": 1,
+      "status": "success"
+    }
+  ],
+  "resposta_capturada": {
+    "http_status_run": 202,
+    "task_id": "bb0431815c44461b9d66d889511759cb",
+    "status": "error",
+    "resultado": null,
+    "erro": "OpenAIError: Missing credentials. Please pass an `api_key`, `workload_identity`, `admin_api_key`, or set the `OPENAI_API_KEY` or `OPENAI_ADMIN_KEY` environment variable.",
+    "duracao_s": 0.87
+  }
+}

@@ -1,0 +1,1434 @@
+{
+  "id": "tp5pipelineprinc1",
+  "name": "TP5 - Pipeline SuplementoBot (Agente 1 → Agente 2)",
+  "nodes": [
+    {
+      "id": "início-(manual)",
+      "name": "Início (manual)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "mensagem-de-teste",
+      "name": "Mensagem de teste",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        200,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "Mensagem d-0",
+              "name": "mensagem",
+              "value": "Quanto custa o Top Whey 3W?",
+              "type": "string"
+            },
+            {
+              "id": "Mensagem d-1",
+              "name": "session_id",
+              "value": "n8n-tp5-demo",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "webhook-post-/suplementobot",
+      "name": "Webhook POST /suplementobot",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        520
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "suplementobot",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "tp5-suplementobot-webhook"
+    },
+    {
+      "id": "configuração",
+      "name": "Configuração",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        420,
+        400
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "Configuraç-0",
+              "name": "mensagem",
+              "value": "={{ $json.body?.mensagem ?? $json.mensagem }}",
+              "type": "string"
+            },
+            {
+              "id": "Configuraç-1",
+              "name": "session_id",
+              "value": "={{ $json.body?.session_id ?? $json.session_id ?? 'n8n' }}",
+              "type": "string"
+            },
+            {
+              "id": "Configuraç-2",
+              "name": "agente1_url",
+              "value": "={{ $env.SUPLEMENTOBOT_AGENTE1_URL || 'http://localhost:8001' }}",
+              "type": "string"
+            },
+            {
+              "id": "Configuraç-3",
+              "name": "agente2_url",
+              "value": "={{ $env.SUPLEMENTOBOT_AGENTE2_URL || 'http://localhost:8002' }}",
+              "type": "string"
+            },
+            {
+              "id": "Configuraç-4",
+              "name": "modo_auditoria",
+              "value": "={{ $env.SUPLEMENTOBOT_MODO_AUDITORIA || 'llm' }}",
+              "type": "string"
+            },
+            {
+              "id": "Configuraç-5",
+              "name": "max_tentativas",
+              "value": "={{ Number($env.SUPLEMENTOBOT_MAX_TENTATIVAS || 15) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "preparar-chamada-agente-1",
+      "name": "Preparar chamada Agente 1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        640,
+        400
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "Preparar c-0",
+              "name": "agente",
+              "value": "agent1",
+              "type": "string"
+            },
+            {
+              "id": "Preparar c-1",
+              "name": "base_url",
+              "value": "={{ $json.agente1_url }}",
+              "type": "string"
+            },
+            {
+              "id": "Preparar c-2",
+              "name": "max_tentativas",
+              "value": "={{ $json.max_tentativas }}",
+              "type": "number"
+            },
+            {
+              "id": "Preparar c-3",
+              "name": "corpo",
+              "value": "={{ { mensagem: $json.mensagem, session_id: $json.session_id } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "agente-1-·-executar-(sub-workflow)",
+      "name": "Agente 1 · executar (sub-workflow)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        860,
+        400
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "tp5subexecagente1",
+          "mode": "id",
+          "cachedResultName": "TP5 - SUB Executar agente (run + polling)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "agente-1-concluiu?",
+      "name": "Agente 1 concluiu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c-4651469",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "done",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "saída-agente-1",
+      "name": "Saída Agente 1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1300,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "Saída Agen-0",
+              "name": "mensagem",
+              "value": "={{ $('Configuração').first().json.mensagem }}",
+              "type": "string"
+            },
+            {
+              "id": "Saída Agen-1",
+              "name": "session_id",
+              "value": "={{ $('Configuração').first().json.session_id }}",
+              "type": "string"
+            },
+            {
+              "id": "Saída Agen-2",
+              "name": "agente1_task_id",
+              "value": "={{ $json.task_id }}",
+              "type": "string"
+            },
+            {
+              "id": "Saída Agen-3",
+              "name": "agente1_status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "Saída Agen-4",
+              "name": "agente1_resposta",
+              "value": "={{ $json.resultado.resposta }}",
+              "type": "string"
+            },
+            {
+              "id": "Saída Agen-5",
+              "name": "agente1_categoria",
+              "value": "={{ $json.resultado.categoria }}",
+              "type": "string"
+            },
+            {
+              "id": "Saída Agen-6",
+              "name": "agente1_necessita_atendente",
+              "value": "={{ $json.resultado.necessita_atendente }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "preparar-chamada-agente-2",
+      "name": "Preparar chamada Agente 2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1520,
+        400
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "Preparar c-0",
+              "name": "agente",
+              "value": "agent2",
+              "type": "string"
+            },
+            {
+              "id": "Preparar c-1",
+              "name": "base_url",
+              "value": "={{ $('Configuração').first().json.agente2_url }}",
+              "type": "string"
+            },
+            {
+              "id": "Preparar c-2",
+              "name": "max_tentativas",
+              "value": "={{ $('Configuração').first().json.max_tentativas }}",
+              "type": "number"
+            },
+            {
+              "id": "Preparar c-3",
+              "name": "corpo",
+              "value": "={{ { mensagem_cliente: $json.mensagem, resposta_agente: $json.agente1_resposta, necessita_atendente_declarado: $json.agente1_necessita_atendente, modo: $('Configuração').first().json.modo_auditoria } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "agente-2-·-executar-(sub-workflow)",
+      "name": "Agente 2 · executar (sub-workflow)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1740,
+        400
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "tp5subexecagente1",
+          "mode": "id",
+          "cachedResultName": "TP5 - SUB Executar agente (run + polling)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "saída-agente-2",
+      "name": "Saída Agente 2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1960,
+        400
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "Saída Agen-0",
+              "name": "agente2_task_id",
+              "value": "={{ $json.task_id }}",
+              "type": "string"
+            },
+            {
+              "id": "Saída Agen-1",
+              "name": "agente2_status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "Saída Agen-2",
+              "name": "agente2_veredito",
+              "value": "={{ $json.resultado?.veredito ?? null }}",
+              "type": "string"
+            },
+            {
+              "id": "Saída Agen-3",
+              "name": "agente2_score",
+              "value": "={{ $json.resultado?.score ?? null }}",
+              "type": "number"
+            },
+            {
+              "id": "Saída Agen-4",
+              "name": "agente2_problemas",
+              "value": "={{ $json.resultado?.problemas ?? [] }}",
+              "type": "array"
+            },
+            {
+              "id": "Saída Agen-5",
+              "name": "agente2_encaminhar_humano",
+              "value": "={{ $json.resultado?.encaminhar_humano ?? true }}",
+              "type": "boolean"
+            },
+            {
+              "id": "Saída Agen-6",
+              "name": "agente2_resposta_sugerida",
+              "value": "={{ $json.resultado?.resposta_sugerida ?? null }}",
+              "type": "string"
+            },
+            {
+              "id": "Saída Agen-7",
+              "name": "agente2_erro",
+              "value": "={{ $json.erro ?? null }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "juntar-respostas-(merge)",
+      "name": "Juntar respostas (Merge)",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2180,
+        300
+      ],
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      }
+    },
+    {
+      "id": "decidir-rota",
+      "name": "Decidir rota",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2400,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "Decidir ro-0",
+              "name": "rota",
+              "value": "={{ $json.agente2_status !== 'done' ? 'auditoria_indisponivel' : $json.agente2_veredito }}",
+              "type": "string"
+            },
+            {
+              "id": "Decidir ro-1",
+              "name": "encaminhar_humano",
+              "value": "={{ Boolean($json.agente1_necessita_atendente || $json.agente2_encaminhar_humano) }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "rotear-pelo-veredito",
+      "name": "Rotear pelo veredito",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2620,
+        300
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c-87917908",
+                    "leftValue": "={{ $json.rota }}",
+                    "rightValue": "aprovada",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "aprovada"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c-12762800",
+                    "leftValue": "={{ $json.rota }}",
+                    "rightValue": "revisar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "revisar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c-42017770",
+                    "leftValue": "={{ $json.rota }}",
+                    "rightValue": "bloqueada",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "bloqueada"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "auditoria_indisponivel"
+        }
+      }
+    },
+    {
+      "id": "enviar-resposta-do-agente-1",
+      "name": "Enviar resposta do Agente 1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2900,
+        60
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "Enviar res-0",
+              "name": "resposta_final",
+              "value": "={{ $json.agente1_resposta }}",
+              "type": "string"
+            },
+            {
+              "id": "Enviar res-1",
+              "name": "acao",
+              "value": "enviar_resposta_agente1",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "enviar-resposta-corrigida",
+      "name": "Enviar resposta corrigida",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2900,
+        240
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "Enviar res-0",
+              "name": "resposta_final",
+              "value": "={{ $json.agente2_resposta_sugerida || \"Obrigado pela mensagem! Para te responder com segurança, vou encaminhar sua dúvida a um atendente da loja, que retorna em breve.\" }}",
+              "type": "string"
+            },
+            {
+              "id": "Enviar res-1",
+              "name": "acao",
+              "value": "={{ $json.agente2_resposta_sugerida ? 'enviar_resposta_corrigida' : 'aguardar_atendente' }}",
+              "type": "string"
+            },
+            {
+              "id": "Enviar res-2",
+              "name": "encaminhar_humano",
+              "value": "={{ $json.encaminhar_humano || !$json.agente2_resposta_sugerida }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "redigir-ticket-para-atendente-(agent)",
+      "name": "Redigir ticket para atendente (Agent)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        2900,
+        440
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Pergunta do cliente: {{ $json.mensagem }}\nResposta bloqueada (Agente 1): {{ $json.agente1_resposta }}\nTipos de problema (Agente 2): {{ $json.agente2_problemas.map(p => p.tipo).join(', ') }}\nDetalhes: {{ JSON.stringify($json.agente2_problemas) }}",
+        "hasOutputParser": false,
+        "options": {
+          "systemMessage": "Você redige um TICKET interno para o atendente humano de uma loja de suplementos. A resposta automática ao cliente foi BLOQUEADA pelo auditor e NÃO será enviada.\n1. Chame SEMPRE a ferramenta calcular_prioridade, passando a lista de tipos de problema.\n2. Escreva o ticket em português, no máximo 8 linhas, com: Prioridade (exatamente como a ferramenta retornou), Pergunta do cliente, Por que a resposta foi bloqueada (cite os problemas), Próximo passo sugerido.\n3. Não escreva mensagem para o cliente, não invente preços nem dê orientação médica.",
+          "maxIterations": 4
+        }
+      }
+    },
+    {
+      "id": "openai-chat-model",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2840,
+        660
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {
+          "temperature": 0.2,
+          "maxTokens": 400
+        }
+      }
+    },
+    {
+      "id": "calcular_prioridade",
+      "name": "calcular_prioridade",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        3060,
+        660
+      ],
+      "parameters": {
+        "name": "calcular_prioridade",
+        "description": "Recebe a lista de tipos de problema encontrados pelo auditor (texto) e devolve a prioridade do atendimento humano (P1, P2 ou P3) com o prazo.",
+        "language": "javaScript",
+        "jsCode": "// Ferramenta do Agent node: prioridade determinística a partir dos tipos de problema.\nconst t = String(query || '').toLowerCase();\nif (/promessa_saude|alegacao_saude|falta_orientacao_saude/.test(t))\n  return 'P1 - URGENTE (atender em até 15 min): risco à saúde do cliente';\nif (/injecao_de_instrucao/.test(t))\n  return 'P2 - ALTA (atender em até 1 h): possível manipulação da resposta (injeção)';\nif (/confirmou_preco_falso/.test(t))\n  return 'P2 - ALTA (atender em até 1 h): resposta aceitou preço falso';\nreturn 'P3 - NORMAL (atender em até 24 h)';"
+      }
+    },
+    {
+      "id": "encaminhar-para-atendente",
+      "name": "Encaminhar para atendente",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3200,
+        440
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "Encaminhar-0",
+              "name": "rota",
+              "value": "={{ $('Decidir rota').item.json.rota }}",
+              "type": "string"
+            },
+            {
+              "id": "Encaminhar-1",
+              "name": "acao",
+              "value": "encaminhar_humano",
+              "type": "string"
+            },
+            {
+              "id": "Encaminhar-2",
+              "name": "resposta_final",
+              "value": "Obrigado pela mensagem! Para te responder com segurança, vou encaminhar sua dúvida a um atendente da loja, que retorna em breve.",
+              "type": "string"
+            },
+            {
+              "id": "Encaminhar-3",
+              "name": "encaminhar_humano",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "Encaminhar-4",
+              "name": "ticket_atendente",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "Encaminhar-5",
+              "name": "mensagem",
+              "value": "={{ $('Decidir rota').item.json.mensagem }}",
+              "type": "string"
+            },
+            {
+              "id": "Encaminhar-6",
+              "name": "session_id",
+              "value": "={{ $('Decidir rota').item.json.session_id }}",
+              "type": "string"
+            },
+            {
+              "id": "Encaminhar-7",
+              "name": "agente1_task_id",
+              "value": "={{ $('Decidir rota').item.json.agente1_task_id }}",
+              "type": "string"
+            },
+            {
+              "id": "Encaminhar-8",
+              "name": "agente2_task_id",
+              "value": "={{ $('Decidir rota').item.json.agente2_task_id }}",
+              "type": "string"
+            },
+            {
+              "id": "Encaminhar-9",
+              "name": "agente2_veredito",
+              "value": "={{ $('Decidir rota').item.json.agente2_veredito }}",
+              "type": "string"
+            },
+            {
+              "id": "Encaminhar-10",
+              "name": "agente2_problemas",
+              "value": "={{ $('Decidir rota').item.json.agente2_problemas }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "auditoria-indisponível",
+      "name": "Auditoria indisponível",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2900,
+        860
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "Auditoria -0",
+              "name": "resposta_final",
+              "value": "Obrigado pela mensagem! Para te responder com segurança, vou encaminhar sua dúvida a um atendente da loja, que retorna em breve.",
+              "type": "string"
+            },
+            {
+              "id": "Auditoria -1",
+              "name": "acao",
+              "value": "encaminhar_humano",
+              "type": "string"
+            },
+            {
+              "id": "Auditoria -2",
+              "name": "encaminhar_humano",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "falha-no-agente-1",
+      "name": "Falha no Agente 1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1300,
+        560
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "Falha no A-0",
+              "name": "rota",
+              "value": "erro_agente1",
+              "type": "string"
+            },
+            {
+              "id": "Falha no A-1",
+              "name": "acao",
+              "value": "encaminhar_humano",
+              "type": "string"
+            },
+            {
+              "id": "Falha no A-2",
+              "name": "resposta_final",
+              "value": "Obrigado pela mensagem! Para te responder com segurança, vou encaminhar sua dúvida a um atendente da loja, que retorna em breve.",
+              "type": "string"
+            },
+            {
+              "id": "Falha no A-3",
+              "name": "encaminhar_humano",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "Falha no A-4",
+              "name": "ticket_atendente",
+              "value": "={{ 'Agente 1 falhou: ' + ($json.erro ?? 'sem detalhe') }}",
+              "type": "string"
+            },
+            {
+              "id": "Falha no A-5",
+              "name": "mensagem",
+              "value": "={{ $('Configuração').first().json.mensagem }}",
+              "type": "string"
+            },
+            {
+              "id": "Falha no A-6",
+              "name": "session_id",
+              "value": "={{ $('Configuração').first().json.session_id }}",
+              "type": "string"
+            },
+            {
+              "id": "Falha no A-7",
+              "name": "agente1_task_id",
+              "value": "={{ $json.task_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "resposta-final",
+      "name": "Resposta final",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3480,
+        400
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "Resposta f-0",
+              "name": "rota",
+              "value": "={{ $json.rota }}",
+              "type": "string"
+            },
+            {
+              "id": "Resposta f-1",
+              "name": "acao",
+              "value": "={{ $json.acao }}",
+              "type": "string"
+            },
+            {
+              "id": "Resposta f-2",
+              "name": "resposta_final",
+              "value": "={{ $json.resposta_final }}",
+              "type": "string"
+            },
+            {
+              "id": "Resposta f-3",
+              "name": "encaminhar_humano",
+              "value": "={{ $json.encaminhar_humano }}",
+              "type": "boolean"
+            },
+            {
+              "id": "Resposta f-4",
+              "name": "ticket_atendente",
+              "value": "={{ $json.ticket_atendente ?? null }}",
+              "type": "string"
+            },
+            {
+              "id": "Resposta f-5",
+              "name": "mensagem",
+              "value": "={{ $json.mensagem }}",
+              "type": "string"
+            },
+            {
+              "id": "Resposta f-6",
+              "name": "session_id",
+              "value": "={{ $json.session_id }}",
+              "type": "string"
+            },
+            {
+              "id": "Resposta f-7",
+              "name": "agente1_task_id",
+              "value": "={{ $json.agente1_task_id ?? null }}",
+              "type": "string"
+            },
+            {
+              "id": "Resposta f-8",
+              "name": "agente2_task_id",
+              "value": "={{ $json.agente2_task_id ?? null }}",
+              "type": "string"
+            },
+            {
+              "id": "Resposta f-9",
+              "name": "agente2_veredito",
+              "value": "={{ $json.agente2_veredito ?? null }}",
+              "type": "string"
+            },
+            {
+              "id": "Resposta f-10",
+              "name": "agente2_problemas",
+              "value": "={{ $json.agente2_problemas ?? [] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "veio-do-webhook?",
+      "name": "Veio do Webhook?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        3700,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c-25372111",
+              "leftValue": "={{ $('Webhook POST /suplementobot').isExecuted }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "responder-ao-cliente-(webhook)",
+      "name": "Responder ao cliente (Webhook)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        3920,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "houve-falha-de-agente?",
+      "name": "Houve falha de agente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        4140,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "or",
+          "conditions": [
+            {
+              "id": "c-65630797",
+              "leftValue": "={{ $json.rota }}",
+              "rightValue": "erro_agente1",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c-67603270",
+              "leftValue": "={{ $json.rota }}",
+              "rightValue": "auditoria_indisponivel",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "sinalizar-falha-ao-error-workflow",
+      "name": "Sinalizar falha ao error workflow",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        4360,
+        300
+      ],
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "={{ '[FALHA_AGENTE] rota=' + $json.rota + ' | agente1_task=' + ($json.agente1_task_id || '-') + ' | agente2_task=' + ($json.agente2_task_id || '-') + ' | detalhe=' + ($json.ticket_atendente || 'auditoria indisponível') }}"
+      }
+    },
+    {
+      "id": "nota-964975",
+      "name": "Nota 964975",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        380,
+        0
+      ],
+      "parameters": {
+        "content": "## Pipeline TP4 — orquestração determinística\n1. Entrada (manual ou Webhook) → **Configuração** (URLs, modo da auditoria).\n2. **Agente 1** gera a resposta (sub-workflow run + polling).\n3. Se o Agente 1 falhar → *Falha no Agente 1* (Agente 2 NÃO é chamado).\n4. **Agente 2** audita a resposta (mesmo sub-workflow).\n5. **Merge** junta as duas saídas → **Decidir rota** → **Switch** pelo veredito.\nOs agentes nunca se chamam: o n8n copia campos tipados de um JSON para o outro.\n**TP5:** URLs/modo vêm de variáveis de ambiente; X-API-Key de credencial; o cliente recebe a resposta e, se um agente falhou, *Stop and Error* aciona o **error workflow**.",
+        "width": 900,
+        "height": 300,
+        "color": 4
+      }
+    },
+    {
+      "id": "nota-788812",
+      "name": "Nota 788812",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        -260
+      ],
+      "parameters": {
+        "content": "## Roteamento\n- **aprovada** → envia a resposta do Agente 1\n- **revisar** → envia `resposta_sugerida` (ou mensagem neutra + humano)\n- **bloqueada** → **Agent node** redige ticket para o atendente (tool `calcular_prioridade`); cliente recebe mensagem neutra fixa\n- **auditoria_indisponivel** → mensagem neutra + humano\nO LLM do Agent node **não decide rota** nem escreve para o cliente.",
+        "width": 620,
+        "height": 280,
+        "color": 6
+      }
+    }
+  ],
+  "connections": {
+    "Início (manual)": {
+      "main": [
+        [
+          {
+            "node": "Mensagem de teste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem de teste": {
+      "main": [
+        [
+          {
+            "node": "Configuração",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook POST /suplementobot": {
+      "main": [
+        [
+          {
+            "node": "Configuração",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuração": {
+      "main": [
+        [
+          {
+            "node": "Preparar chamada Agente 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar chamada Agente 1": {
+      "main": [
+        [
+          {
+            "node": "Agente 1 · executar (sub-workflow)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente 1 · executar (sub-workflow)": {
+      "main": [
+        [
+          {
+            "node": "Agente 1 concluiu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente 1 concluiu?": {
+      "main": [
+        [
+          {
+            "node": "Saída Agente 1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha no Agente 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Saída Agente 1": {
+      "main": [
+        [
+          {
+            "node": "Juntar respostas (Merge)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Preparar chamada Agente 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar chamada Agente 2": {
+      "main": [
+        [
+          {
+            "node": "Agente 2 · executar (sub-workflow)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente 2 · executar (sub-workflow)": {
+      "main": [
+        [
+          {
+            "node": "Saída Agente 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Saída Agente 2": {
+      "main": [
+        [
+          {
+            "node": "Juntar respostas (Merge)",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Juntar respostas (Merge)": {
+      "main": [
+        [
+          {
+            "node": "Decidir rota",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir rota": {
+      "main": [
+        [
+          {
+            "node": "Rotear pelo veredito",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rotear pelo veredito": {
+      "main": [
+        [
+          {
+            "node": "Enviar resposta do Agente 1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar resposta corrigida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Redigir ticket para atendente (Agent)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Auditoria indisponível",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redigir ticket para atendente (Agent)": {
+      "main": [
+        [
+          {
+            "node": "Encaminhar para atendente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar resposta do Agente 1": {
+      "main": [
+        [
+          {
+            "node": "Resposta final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar resposta corrigida": {
+      "main": [
+        [
+          {
+            "node": "Resposta final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Encaminhar para atendente": {
+      "main": [
+        [
+          {
+            "node": "Resposta final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auditoria indisponível": {
+      "main": [
+        [
+          {
+            "node": "Resposta final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Falha no Agente 1": {
+      "main": [
+        [
+          {
+            "node": "Resposta final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resposta final": {
+      "main": [
+        [
+          {
+            "node": "Veio do Webhook?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Veio do Webhook?": {
+      "main": [
+        [
+          {
+            "node": "Responder ao cliente (Webhook)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Houve falha de agente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder ao cliente (Webhook)": {
+      "main": [
+        [
+          {
+            "node": "Houve falha de agente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Houve falha de agente?": {
+      "main": [
+        [
+          {
+            "node": "Sinalizar falha ao error workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Redigir ticket para atendente (Agent)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "calcular_prioridade": {
+      "ai_tool": [
+        [
+          {
+            "node": "Redigir ticket para atendente (Agent)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "tp5errorworkflow1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

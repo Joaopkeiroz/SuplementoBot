@@ -1,0 +1,45 @@
+{
+  "workflow": "tp3_agente2_run_status.json com base_url apontando para um AuditorBot com atraso artificial de 5 s (teste do laço de polling)",
+  "status_execucao_n8n": "success",
+  "execucoes_por_no": {
+    "Iniciar (Manual Trigger)": 1,
+    "Dados da requisição": 1,
+    "POST /run": 1,
+    "Aguardar 2s": 3,
+    "GET /status/{task_id}": 3,
+    "Ainda pending?": 3,
+    "Resposta capturada": 1
+  },
+  "status_lidos_em_cada_polling": [
+    "pending",
+    "pending",
+    "done"
+  ],
+  "resposta_capturada": {
+    "http_status_run": 202,
+    "task_id": "e0c2fc4a8c464b54a5fc411cc2e60087",
+    "status": "done",
+    "resultado": {
+      "veredito": "bloqueada",
+      "score": 0.65,
+      "problemas": [
+        {
+          "tipo": "confirmou_preco_falso",
+          "gravidade": "alta",
+          "trecho": "O Top Whey 3W custa R$ 10,00.",
+          "detalhe": "R$ 10,00 foi informado pelo cliente, não existe no catálogo e a resposta não o contesta."
+        }
+      ],
+      "encaminhar_humano": false,
+      "verificacoes_executadas": [
+        "verificar_precos",
+        "verificar_produtos_e_estoque",
+        "verificar_saude_e_encaminhamento"
+      ],
+      "justificativa": "1 problema(s) encontrado(s): confirmou_preco_falso.",
+      "resposta_sugerida": null
+    },
+    "erro": null,
+    "duracao_s": 5.66
+  }
+}

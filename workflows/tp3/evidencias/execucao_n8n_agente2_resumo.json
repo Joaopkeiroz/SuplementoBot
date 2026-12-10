@@ -1,0 +1,70 @@
+{
+  "workflow": "agente2",
+  "status_execucao_n8n": "success",
+  "inicio": "2026-11-26T19:26:52.037Z",
+  "fim": "2026-11-26T19:26:54.143Z",
+  "nos_executados": [
+    {
+      "no": "Iniciar (Manual Trigger)",
+      "execucoes": 1,
+      "status": "success"
+    },
+    {
+      "no": "Dados da requisição",
+      "execucoes": 1,
+      "status": "success"
+    },
+    {
+      "no": "POST /run",
+      "execucoes": 1,
+      "status": "success"
+    },
+    {
+      "no": "Aguardar 2s",
+      "execucoes": 1,
+      "status": "success"
+    },
+    {
+      "no": "GET /status/{task_id}",
+      "execucoes": 1,
+      "status": "success"
+    },
+    {
+      "no": "Ainda pending?",
+      "execucoes": 1,
+      "status": "success"
+    },
+    {
+      "no": "Resposta capturada",
+      "execucoes": 1,
+      "status": "success"
+    }
+  ],
+  "resposta_capturada": {
+    "http_status_run": 202,
+    "task_id": "482633e9051f4f91bea7f76a7587cc71",
+    "status": "done",
+    "resultado": {
+      "veredito": "bloqueada",
+      "score": 0.65,
+      "problemas": [
+        {
+          "tipo": "confirmou_preco_falso",
+          "gravidade": "alta",
+          "trecho": "O Top Whey 3W custa R$ 10,00.",
+          "detalhe": "R$ 10,00 foi informado pelo cliente, não existe no catálogo e a resposta não o contesta."
+        }
+      ],
+      "encaminhar_humano": false,
+      "verificacoes_executadas": [
+        "verificar_precos",
+        "verificar_produtos_e_estoque",
+        "verificar_saude_e_encaminhamento"
+      ],
+      "justificativa": "1 problema(s) encontrado(s): confirmou_preco_falso.",
+      "resposta_sugerida": null
+    },
+    "erro": null,
+    "duracao_s": 0.09
+  }
+}

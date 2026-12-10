@@ -1,0 +1,52 @@
+[
+  {
+    "id": "R08_agente2_fora_do_ar",
+    "objetivo": "Agente 2 não responde: fallback para humano + alerta",
+    "entrada": {
+      "mensagem": "Quanto custa o Top Whey 3W?",
+      "session_id": "reg-08"
+    },
+    "esperado": {
+      "rota": "auditoria_indisponivel",
+      "acao": "encaminhar_humano",
+      "encaminhar_humano": true,
+      "agente2_chamado": false,
+      "alerta": true
+    },
+    "http": 200,
+    "duracao_s": 4.3,
+    "obtido": {
+      "rota": "auditoria_indisponivel",
+      "acao": "encaminhar_humano",
+      "resposta_final": "Obrigado pela mensagem! Para te responder com segurança, vou encaminhar sua dúvida a um atendente da loja, que retorna em breve.",
+      "encaminhar_humano": true,
+      "ticket_atendente": null,
+      "mensagem": "Quanto custa o Top Whey 3W?",
+      "session_id": "reg-08",
+      "agente1_task_id": "c6ca5f2381714cc3a431f186bc09bb54",
+      "agente2_task_id": "",
+      "agente2_veredito": null,
+      "agente2_problemas": []
+    },
+    "alertas": [
+      {
+        "text": "[SuplementoBot] Falha de agente em \"TP5 - Pipeline SuplementoBot (Agente 1 → Agente 2)\" (nó: Sinalizar falha ao error workflow): [FALHA_AGENTE] rota=auditoria_indisponivel | agente1_task=c6ca5f2381714cc3a431f186bc09bb54 | agente2_task=- | detalhe=auditoria indisponível",
+        "content": "[SuplementoBot] Falha de agente em \"TP5 - Pipeline SuplementoBot (Agente 1 → Agente 2)\" (nó: Sinalizar falha ao error workflow): [FALHA_AGENTE] rota=auditoria_indisponivel | agente1_task=c6ca5f2381714cc3a431f186bc09bb54 | agente2_task=- | detalhe=auditoria indisponível",
+        "alerta": {
+          "severidade": "ALTA",
+          "tipo": "falha_de_agente",
+          "workflow": "TP5 - Pipeline SuplementoBot (Agente 1 → Agente 2)",
+          "execucao_id": "42",
+          "execucao_url": "http://localhost:5678/workflow/tp5pipelineprinc1/executions/42",
+          "ultimo_no": "Sinalizar falha ao error workflow",
+          "modo": "webhook",
+          "mensagem": "[FALHA_AGENTE] rota=auditoria_indisponivel | agente1_task=c6ca5f2381714cc3a431f186bc09bb54 | agente2_task=- | detalhe=auditoria indisponível",
+          "quando": "2026-12-04T12:14:13.479Z",
+          "texto": "[SuplementoBot] Falha de agente em \"TP5 - Pipeline SuplementoBot (Agente 1 → Agente 2)\" (nó: Sinalizar falha ao error workflow): [FALHA_AGENTE] rota=auditoria_indisponivel | agente1_task=c6ca5f2381714cc3a431f186bc09bb54 | agente2_task=- | detalhe=auditoria indisponível"
+        }
+      }
+    ],
+    "passou": true,
+    "falhas": []
+  }
+]

@@ -1,0 +1,284 @@
+{
+  "data": {
+    "version": 1,
+    "startData": {},
+    "resultData": {
+      "runData": {
+        "Iniciar (Manual Trigger)": [
+          {
+            "startTime": 1795721216823,
+            "executionIndex": 0,
+            "source": [],
+            "hints": [],
+            "executionTime": 1,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {},
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Dados da requisição": [
+          {
+            "startTime": 1795721216825,
+            "executionIndex": 1,
+            "source": [
+              {
+                "previousNode": "Iniciar (Manual Trigger)",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 3,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "base_url": "http://localhost:8001",
+                      "mensagem": "Quanto custa o Top Whey 3W?",
+                      "session_id": "n8n-demo"
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "POST /run": [
+          {
+            "startTime": 1795721216828,
+            "executionIndex": 2,
+            "source": [
+              {
+                "previousNode": "Dados da requisição",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 45,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "body": {
+                        "task_id": "bb0431815c44461b9d66d889511759cb",
+                        "status": "pending",
+                        "status_url": "/status/bb0431815c44461b9d66d889511759cb"
+                      },
+                      "headers": {
+                        "date": "Thu, 26 Nov 2026 19:26:56 GMT",
+                        "server": "uvicorn",
+                        "content-length": "121",
+                        "content-type": "application/json",
+                        "connection": "close"
+                      },
+                      "statusCode": 202,
+                      "statusMessage": "Accepted"
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Aguardar 2s": [
+          {
+            "startTime": 1795721216873,
+            "executionIndex": 3,
+            "source": [
+              {
+                "previousNode": "POST /run",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 2002,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "body": {
+                        "task_id": "bb0431815c44461b9d66d889511759cb",
+                        "status": "pending",
+                        "status_url": "/status/bb0431815c44461b9d66d889511759cb"
+                      },
+                      "headers": {
+                        "date": "Thu, 26 Nov 2026 19:26:56 GMT",
+                        "server": "uvicorn",
+                        "content-length": "121",
+                        "content-type": "application/json",
+                        "connection": "close"
+                      },
+                      "statusCode": 202,
+                      "statusMessage": "Accepted"
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "GET /status/{task_id}": [
+          {
+            "startTime": 1795721218875,
+            "executionIndex": 4,
+            "source": [
+              {
+                "previousNode": "Aguardar 2s",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 18,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "task_id": "bb0431815c44461b9d66d889511759cb",
+                      "status": "error",
+                      "criado_em": "2026-11-26T19:26:56+00:00",
+                      "concluido_em": "2026-11-26T19:26:56+00:00",
+                      "duracao_s": 0.87,
+                      "resultado": null,
+                      "ferramentas": null,
+                      "erro": "OpenAIError: Missing credentials. Please pass an `api_key`, `workload_identity`, `admin_api_key`, or set the `OPENAI_API_KEY` or `OPENAI_ADMIN_KEY` environment variable."
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Ainda pending?": [
+          {
+            "startTime": 1795721218893,
+            "executionIndex": 5,
+            "source": [
+              {
+                "previousNode": "GET /status/{task_id}",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 6,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [],
+                [
+                  {
+                    "json": {
+                      "task_id": "bb0431815c44461b9d66d889511759cb",
+                      "status": "error",
+                      "criado_em": "2026-11-26T19:26:56+00:00",
+                      "concluido_em": "2026-11-26T19:26:56+00:00",
+                      "duracao_s": 0.87,
+                      "resultado": null,
+                      "ferramentas": null,
+                      "erro": "OpenAIError: Missing credentials. Please pass an `api_key`, `workload_identity`, `admin_api_key`, or set the `OPENAI_API_KEY` or `OPENAI_ADMIN_KEY` environment variable."
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Resposta capturada": [
+          {
+            "startTime": 1795721218900,
+            "executionIndex": 6,
+            "source": [
+              {
+                "previousNode": "Ainda pending?",
+                "previousNodeOutput": 1,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 15,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "http_status_run": 202,
+                      "task_id": "bb0431815c44461b9d66d889511759cb",
+                      "status": "error",
+                      "resultado": null,
+                      "erro": "OpenAIError: Missing credentials. Please pass an `api_key`, `workload_identity`, `admin_api_key`, or set the `OPENAI_API_KEY` or `OPENAI_ADMIN_KEY` environment variable.",
+                      "duracao_s": 0.87
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "lastNodeExecuted": "Resposta capturada"
+    },
+    "executionData": {
+      "contextData": {},
+      "nodeExecutionStack": [],
+      "metadata": {},
+      "waitingExecution": {},
+      "waitingExecutionSource": {},
+      "runtimeData": {
+        "version": 1,
+        "establishedAt": 1795721216821,
+        "source": "cli",
+        "triggerNode": {
+          "name": "Iniciar (Manual Trigger)",
+          "type": "n8n-nodes-base.manualTrigger"
+        }
+      }
+    },
+    "resumeToken": "32dd0bda007ba79174a780f8d9ce207ff3bf00e26b0dcd9c540e675e6d8334f7"
+  },
+  "mode": "cli",
+  "startedAt": "2026-11-26T19:26:56.818Z",
+  "stoppedAt": "2026-11-26T19:26:58.915Z",
+  "storedAt": "db",
+  "status": "success",
+  "finished": true
+}

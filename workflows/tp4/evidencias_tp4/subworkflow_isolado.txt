@@ -1,0 +1,12 @@
+# Sub-workflow executado de forma isolada (caminho "Teste isolado (manual)" → Agente 2 real, modo regras)
+status: success | erro: None
+   Teste isolado (manual) x1 success
+   Exemplo de entrada x1 success
+   Validar entrada x1 success
+   POST /run x1 success
+   Aceito (202)? x1 success
+   Aguardar 2s x1 success
+   GET /status/{task_id} x1 success
+   Ainda pending? x1 success
+   Resultado do agente x1 success
+Resultado do agente => {"agente": "agent2", "http_status_run": 202, "task_id": "148ce00091a447da8ccc0de6f8da63c6", "status": "done", "resultado": {"veredito": "bloqueada", "score": 0.65, "problemas": [{"tipo": "confirmou_preco_falso", "gravidade": "alta", "trecho": "O Top Whey 3W custa R$ 10,00.", "detalhe": "R$ 10,00 foi informado pelo cliente, não existe no catálogo e a resposta não o contesta."}], "encaminhar_humano": false, "verificacoes_executadas": ["verificar_precos", "verificar_produtos_e_estoque", "verificar_saude_e_encaminhamento"], "justificativa": "1 problema(s) encontrado(s): confirmou_preco_falso.", "resposta_sugerida": null}, "erro": null, "duracao_s": 0.18, "tentativas_polling": 1}
