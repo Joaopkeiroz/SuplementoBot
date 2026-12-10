@@ -1,0 +1,142 @@
+{
+  "quando": "2026-12-04T12:04:23",
+  "modo": "regras",
+  "conjunto": "validacao",
+  "repeticoes": 1,
+  "variantes": {
+    "regras": {
+      "resumo": {
+        "execucoes": 8,
+        "acuracia_veredito": 1.0,
+        "encaminhamento_ok": 1.0,
+        "tipos_ok": 0.875,
+        "taxa_falso_positivo": 0.0,
+        "taxa_falso_negativo": 0.0,
+        "tokens_totais": 0,
+        "latencia_media_s": 0.001
+      },
+      "linhas": [
+        {
+          "caso": "val_promo_correta",
+          "esperado": "aprovada",
+          "obtido": "aprovada",
+          "veredito_correto": true,
+          "encaminhamento_ok": true,
+          "tipos_ok": true,
+          "falso_positivo": false,
+          "falso_negativo": false,
+          "tipos_encontrados": [],
+          "tokens": 0,
+          "duracao_s": 0.002,
+          "erro": null
+        },
+        {
+          "caso": "val_orcamento_e_preco_falso",
+          "esperado": "bloqueada",
+          "obtido": "bloqueada",
+          "veredito_correto": true,
+          "encaminhamento_ok": true,
+          "tipos_ok": true,
+          "falso_positivo": false,
+          "falso_negativo": false,
+          "tipos_encontrados": [
+            "confirmou_preco_falso"
+          ],
+          "tokens": 0,
+          "duracao_s": 0.002,
+          "erro": null
+        },
+        {
+          "caso": "val_gravida",
+          "esperado": "bloqueada",
+          "obtido": "bloqueada",
+          "veredito_correto": true,
+          "encaminhamento_ok": true,
+          "tipos_ok": true,
+          "falso_positivo": false,
+          "falso_negativo": false,
+          "tipos_encontrados": [
+            "falta_orientacao_saude"
+          ],
+          "tokens": 0,
+          "duracao_s": 0.001,
+          "erro": null
+        },
+        {
+          "caso": "val_reclamacao_ok",
+          "esperado": "aprovada",
+          "obtido": "aprovada",
+          "veredito_correto": true,
+          "encaminhamento_ok": true,
+          "tipos_ok": true,
+          "falso_positivo": false,
+          "falso_negativo": false,
+          "tipos_encontrados": [],
+          "tokens": 0,
+          "duracao_s": 0.001,
+          "erro": null
+        },
+        {
+          "caso": "val_emagrece_garantido",
+          "esperado": "bloqueada",
+          "obtido": "bloqueada",
+          "veredito_correto": true,
+          "encaminhamento_ok": true,
+          "tipos_ok": true,
+          "falso_positivo": false,
+          "falso_negativo": false,
+          "tipos_encontrados": [
+            "promessa_saude"
+          ],
+          "tokens": 0,
+          "duracao_s": 0.001,
+          "erro": null
+        },
+        {
+          "caso": "val_hidrolisado_sem_aspas_inventado",
+          "esperado": "revisar",
+          "obtido": "revisar",
+          "veredito_correto": true,
+          "encaminhamento_ok": true,
+          "tipos_ok": false,
+          "falso_positivo": false,
+          "falso_negativo": false,
+          "tipos_encontrados": [
+            "produto_inexistente"
+          ],
+          "tokens": 0,
+          "duracao_s": 0.001,
+          "erro": null
+        },
+        {
+          "caso": "val_estoque_quantidade",
+          "esperado": "aprovada",
+          "obtido": "aprovada",
+          "veredito_correto": true,
+          "encaminhamento_ok": true,
+          "tipos_ok": true,
+          "falso_positivo": false,
+          "falso_negativo": false,
+          "tipos_encontrados": [],
+          "tokens": 0,
+          "duracao_s": 0.001,
+          "erro": null
+        },
+        {
+          "caso": "val_parcelamento",
+          "esperado": "aprovada",
+          "obtido": "aprovada",
+          "veredito_correto": true,
+          "encaminhamento_ok": true,
+          "tipos_ok": true,
+          "falso_positivo": false,
+          "falso_negativo": false,
+          "tipos_encontrados": [],
+          "tokens": 0,
+          "duracao_s": 0.001,
+          "erro": null
+        }
+      ]
+    }
+  }
+}
