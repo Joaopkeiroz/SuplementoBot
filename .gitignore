@@ -1,0 +1,16 @@
+.env
+*.env
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.zip
+# dados gerados em execução
+agent1/data/conversas*.db
+agent1/data/avaliacao*.db
+agent1/data/indice_rag.json
+agent*/logs/*.jsonl
+# configurações locais e logs dos hooks do Claude Code
+agent*/.claude/hooks/hooks.log
+agent*/.claude/settings.local.json
