@@ -1,0 +1,568 @@
+{
+  "name": "SuplementoBot - TP2",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "telegram-trigger-(9)",
+      "name": "Telegram Trigger (#9)",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "CONFIGURAR",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:'gpt-4.1-mini', temperature:0, messages:[{role:'system',content:'Você classifica mensagens de clientes de uma loja de suplementos. Rotas: conhecimento = dúvida conceitual (diferença entre tipos de whey, como usar, armazenar, ler rótulo, política de troca/pagamento/entrega) ou pergunta sobre o que o cliente disse antes; dados = preço, estoque, promoção, marcas, comparação de custo-benefício; ambos = contém as duas coisas. Responda só o JSON.'},{role:'user',content:$json.message.text}], response_format:{type:'json_schema', json_schema:{name:'rota', strict:true, schema:{type:'object', properties:{rota:{type:'string', enum:['conhecimento','dados','ambos']}, justificativa:{type:'string'}}, required:['rota','justificativa'], additionalProperties:false}}}}) }}"
+      },
+      "id": "classificador-(8)",
+      "name": "Classificador (#8)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        300
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "CONFIGURAR",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rota = JSON.parse($input.item.json.choices[0].message.content).rota;\nconst msg = $('Telegram Trigger (#9)').item.json.message;\nreturn { json: { rota, mensagem: msg.text, chat_id: String(msg.chat.id) } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "parse-rota",
+      "name": "Parse rota",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "or",
+          "conditions": [
+            {
+              "id": "conhecimento-1",
+              "leftValue": "={{ $json.rota }}",
+              "rightValue": "conhecimento",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "conhecimento-2",
+              "leftValue": "={{ $json.rota }}",
+              "rightValue": "ambos",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "rota-inclui-conhecimento?",
+      "name": "Rota inclui conhecimento?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        780,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://SEU-TUNEL.ngrok-free.app/run",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({agente:'conhecimento', mensagem:$('Parse rota').item.json.mensagem, session_id:$('Parse rota').item.json.chat_id}) }}"
+      },
+      "id": "run-agente-conhecimento-(5-->-4)",
+      "name": "Run Agente conhecimento (#5 -> #4)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        160
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CONFIGURAR",
+          "name": "SuplementoBot API Key (header X-API-Key)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "seconds"
+      },
+      "id": "aguardar-(conhecimento)",
+      "name": "Aguardar (conhecimento)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1300,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://SEU-TUNEL.ngrok-free.app/status/{{ $('Run Agente conhecimento (#5 -> #4)').item.json.job_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "status-conhecimento-(5-->-4)",
+      "name": "Status conhecimento (#5 -> #4)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        160
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CONFIGURAR",
+          "name": "SuplementoBot API Key (header X-API-Key)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "p-conhecimento",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "pending",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "pendente?-(conhecimento)",
+      "name": "Pendente? (conhecimento)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "or",
+          "conditions": [
+            {
+              "id": "dados-1",
+              "leftValue": "={{ $json.rota }}",
+              "rightValue": "dados",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "dados-2",
+              "leftValue": "={{ $json.rota }}",
+              "rightValue": "ambos",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "rota-inclui-dados?",
+      "name": "Rota inclui dados?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        780,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://SEU-TUNEL.ngrok-free.app/run",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({agente:'dados', mensagem:$('Parse rota').item.json.mensagem, session_id:$('Parse rota').item.json.chat_id, salvar_pergunta_na_memoria:$('Parse rota').item.json.rota !== 'ambos'}) }}"
+      },
+      "id": "run-agente-dados-(5-->-4)",
+      "name": "Run Agente dados (#5 -> #4)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        460
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CONFIGURAR",
+          "name": "SuplementoBot API Key (header X-API-Key)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "seconds"
+      },
+      "id": "aguardar-(dados)",
+      "name": "Aguardar (dados)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1300,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://SEU-TUNEL.ngrok-free.app/status/{{ $('Run Agente dados (#5 -> #4)').item.json.job_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "status-dados-(5-->-4)",
+      "name": "Status dados (#5 -> #4)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        460
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CONFIGURAR",
+          "name": "SuplementoBot API Key (header X-API-Key)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "p-dados",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "pending",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "pendente?-(dados)",
+      "name": "Pendente? (dados)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "merge-(7)",
+      "name": "Merge (#7)",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        2100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const itens = $input.all().map(i => i.json);\nconst ordem = {conhecimento: 0, dados: 1};\nconst ok = itens.filter(i => i.status === 'done' && i.resultado);\nif (!ok.length) return [{ json: { texto: 'Desculpe, não consegui processar agora. Vou encaminhar você a um atendente.' } }];\nconst partes = ok.map(i => i.resultado.resposta.trim());\nconst precisaHumano = ok.some(i => i.resultado.necessita_atendente);\nlet texto = partes.join('\\n\\n');\nif (precisaHumano) texto += '\\n\\nVou encaminhar sua solicitação a um atendente humano.';\nreturn [{ json: { texto, chat_id: $('Parse rota').first().json.chat_id } }];"
+      },
+      "id": "consolidar-respostas",
+      "name": "Consolidar respostas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2360,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "responder-no-telegram",
+      "name": "Responder no Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2620,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "CONFIGURAR",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger (#9)": {
+      "main": [
+        [
+          {
+            "node": "Classificador (#8)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classificador (#8)": {
+      "main": [
+        [
+          {
+            "node": "Parse rota",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse rota": {
+      "main": [
+        [
+          {
+            "node": "Rota inclui conhecimento?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Rota inclui dados?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rota inclui conhecimento?": {
+      "main": [
+        [
+          {
+            "node": "Run Agente conhecimento (#5 -> #4)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Agente conhecimento (#5 -> #4)": {
+      "main": [
+        [
+          {
+            "node": "Aguardar (conhecimento)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar (conhecimento)": {
+      "main": [
+        [
+          {
+            "node": "Status conhecimento (#5 -> #4)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status conhecimento (#5 -> #4)": {
+      "main": [
+        [
+          {
+            "node": "Pendente? (conhecimento)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pendente? (conhecimento)": {
+      "main": [
+        [
+          {
+            "node": "Aguardar (conhecimento)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge (#7)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rota inclui dados?": {
+      "main": [
+        [
+          {
+            "node": "Run Agente dados (#5 -> #4)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Agente dados (#5 -> #4)": {
+      "main": [
+        [
+          {
+            "node": "Aguardar (dados)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar (dados)": {
+      "main": [
+        [
+          {
+            "node": "Status dados (#5 -> #4)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status dados (#5 -> #4)": {
+      "main": [
+        [
+          {
+            "node": "Pendente? (dados)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pendente? (dados)": {
+      "main": [
+        [
+          {
+            "node": "Aguardar (dados)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge (#7)",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge (#7)": {
+      "main": [
+        [
+          {
+            "node": "Consolidar respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consolidar respostas": {
+      "main": [
+        [
+          {
+            "node": "Responder no Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "observacao": "Rascunho gerado para importação. Configure credenciais (Telegram, OpenAI, Header Auth) e a URL pública da API."
+  }
+}

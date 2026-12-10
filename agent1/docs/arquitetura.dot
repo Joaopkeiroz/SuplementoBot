@@ -1,0 +1,44 @@
+digraph G {
+  rankdir=LR; splines=true; nodesep=0.35; ranksep=0.45; compound=true;
+  graph [fontname="Helvetica", fontsize=13, pad=0.3, bgcolor="white"];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#F4F6FA", color="#44546A", margin="0.16,0.10"];
+  edge  [fontname="Helvetica", fontsize=9, color="#44546A"];
+
+  user  [label="Cliente\n(Telegram)", shape=ellipse, fillcolor="#FFF2CC"];
+  resp  [label="Resposta ao cliente\n(Telegram - Send Message)", shape=ellipse, fillcolor="#FFF2CC"];
+
+  subgraph cluster_n8n {
+    label="n8n (orquestração)"; style="rounded,dashed"; color="#7F7F7F"; fontcolor="#333333";
+    t9  [label="#9  Gatilho n8n\nTelegram Trigger", fillcolor="#DDEBF7"];
+    c8  [label="#8  Agente n8n\n(classificador)\nconhecimento | dados | ambos", fillcolor="#DDEBF7"];
+    h5a [label="#5  HTTP Request + polling\n(ramo conhecimento)", fillcolor="#DDEBF7"];
+    h5b [label="#5  HTTP Request + polling\n(ramo dados)", fillcolor="#DDEBF7"];
+    m7  [label="#7  Merge n8n\nunifica as respostas", fillcolor="#DDEBF7"];
+  }
+
+  subgraph cluster_py {
+    label="Backend Python (OpenAI Agents SDK)"; style="rounded,dashed"; color="#7F7F7F"; fontcolor="#333333";
+    a4a [label="#4  API FastAPI\nPOST /run · GET /status", fillcolor="#E2F0D9"];
+    a4b [label="#4  API FastAPI\nPOST /run · GET /status", fillcolor="#E2F0D9"];
+    ag1 [label="#1  Agente 1\nConhecimento\n(output_type Pydantic)", fillcolor="#E2F0D9"];
+    ag2 [label="#1  Agente 2\nDados\n(output_type Pydantic)", fillcolor="#E2F0D9"];
+    mem [label="#2  Memória\nSQLiteSession", fillcolor="#FCE4D6"];
+    rag [label="#3  RAG\nembeddings\ntext-embedding-3-small", fillcolor="#FCE4D6"];
+    tool[label="#6  Tools (function_tool)\ncatálogo · promoções · marcas\ncusto-benefício", fillcolor="#FCE4D6"];
+  }
+
+  kb  [label="Não estruturado\nbase_conhecimento.md\n+ índice de embeddings", shape=note, fillcolor="#FFFFFF"];
+  db  [label="Estruturado\nSQLite suplementos.db\n(produtos · promoções)", shape=cylinder, fillcolor="#FFFFFF"];
+  cv  [label="conversas.db\n(histórico por chat_id)", shape=cylinder, fillcolor="#FFFFFF"];
+
+  user -> t9; t9 -> c8;
+  c8 -> h5a [label="conhecimento / ambos"];
+  c8 -> h5b [label="dados / ambos"];
+  h5a -> a4a; h5b -> a4b;
+  a4a -> ag1; a4b -> ag2;
+  ag1 -> mem; ag1 -> rag; ag2 -> tool;
+  mem -> cv; rag -> kb; tool -> db;
+  ag2 -> mem [style=dashed, label="registra a troca\nna memória"];
+  h5a -> m7 [label="done"]; h5b -> m7 [label="done"];
+  m7 -> resp;
+}
