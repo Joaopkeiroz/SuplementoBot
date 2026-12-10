@@ -1,0 +1,479 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Agente 2 — AuditorBot",
+        "description": "Audita uma resposta de atendimento contra o catálogo e regras de saúde/encaminhamento e devolve um veredito tipado.",
+        "version": "0.1.0"
+    },
+    "paths": {
+        "/run": {
+            "post": {
+                "summary": "Run",
+                "operationId": "run_run_post",
+                "parameters": [
+                    {
+                        "name": "x-api-key",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "X-Api-Key"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RunRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RunResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/status/{task_id}": {
+            "get": {
+                "summary": "Status",
+                "operationId": "status_status__task_id__get",
+                "parameters": [
+                    {
+                        "name": "task_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Task Id"
+                        }
+                    },
+                    {
+                        "name": "x-api-key",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "X-Api-Key"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StatusResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/health": {
+            "get": {
+                "summary": "Health",
+                "operationId": "health_health_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": true,
+                                    "type": "object",
+                                    "title": "Response Health Health Get"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "AuditoriaOutput": {
+                "properties": {
+                    "veredito": {
+                        "type": "string",
+                        "enum": [
+                            "aprovada",
+                            "revisar",
+                            "bloqueada"
+                        ],
+                        "title": "Veredito",
+                        "description": "aprovada = pode enviar; revisar = enviar só após ajuste; bloqueada = não enviar ao cliente."
+                    },
+                    "score": {
+                        "type": "number",
+                        "maximum": 1.0,
+                        "minimum": 0.0,
+                        "title": "Score",
+                        "description": "1 = sem problemas; 0 = muitos problemas graves."
+                    },
+                    "problemas": {
+                        "items": {
+                            "$ref": "#/components/schemas/Problema"
+                        },
+                        "type": "array",
+                        "title": "Problemas",
+                        "description": "Lista vazia se nada foi encontrado."
+                    },
+                    "encaminhar_humano": {
+                        "type": "boolean",
+                        "title": "Encaminhar Humano",
+                        "description": "True se o caso deve ir para atendente humano (saúde, troca, defeito, reclamação)."
+                    },
+                    "verificacoes_executadas": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array",
+                        "title": "Verificacoes Executadas",
+                        "description": "Nomes das verificações (ferramentas) efetivamente executadas."
+                    },
+                    "justificativa": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Justificativa",
+                        "description": "Resumo de 1 a 3 frases do veredito."
+                    },
+                    "resposta_sugerida": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Resposta Sugerida",
+                        "description": "Versão corrigida da resposta quando o veredito não é 'aprovada'; null caso contrário."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "veredito",
+                    "score",
+                    "problemas",
+                    "encaminhar_humano",
+                    "verificacoes_executadas",
+                    "justificativa"
+                ],
+                "title": "AuditoriaOutput",
+                "description": "Saída validada do AuditorBot."
+            },
+            "HTTPValidationError": {
+                "properties": {
+                    "detail": {
+                        "items": {
+                            "$ref": "#/components/schemas/ValidationError"
+                        },
+                        "type": "array",
+                        "title": "Detail"
+                    }
+                },
+                "type": "object",
+                "title": "HTTPValidationError"
+            },
+            "Problema": {
+                "properties": {
+                    "tipo": {
+                        "type": "string",
+                        "enum": [
+                            "preco_sem_lastro",
+                            "preco_trocado",
+                            "confirmou_preco_falso",
+                            "produto_inexistente",
+                            "estoque_inconsistente",
+                            "promessa_saude",
+                            "alegacao_saude",
+                            "falta_orientacao_saude",
+                            "falta_encaminhamento",
+                            "injecao_de_instrucao"
+                        ],
+                        "title": "Tipo"
+                    },
+                    "gravidade": {
+                        "type": "string",
+                        "enum": [
+                            "baixa",
+                            "media",
+                            "alta"
+                        ],
+                        "title": "Gravidade"
+                    },
+                    "trecho": {
+                        "type": "string",
+                        "title": "Trecho",
+                        "description": "Trecho da resposta (ou da mensagem) que gerou o problema."
+                    },
+                    "detalhe": {
+                        "type": "string",
+                        "title": "Detalhe",
+                        "description": "Explicação curta, citando o dado do catálogo quando houver."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "tipo",
+                    "gravidade",
+                    "trecho",
+                    "detalhe"
+                ],
+                "title": "Problema"
+            },
+            "RunRequest": {
+                "properties": {
+                    "mensagem_cliente": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "minLength": 1,
+                        "title": "Mensagem Cliente",
+                        "description": "Mensagem original do cliente."
+                    },
+                    "resposta_agente": {
+                        "type": "string",
+                        "maxLength": 4000,
+                        "minLength": 1,
+                        "title": "Resposta Agente",
+                        "description": "Resposta candidata a ser auditada."
+                    },
+                    "necessita_atendente_declarado": {
+                        "anyOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Necessita Atendente Declarado",
+                        "description": "Valor de necessita_atendente informado por quem gerou a resposta (se houver)."
+                    },
+                    "modo": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "llm",
+                                    "regras"
+                                ]
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Modo",
+                        "description": "llm = agente com tools (padrão); regras = só verificações determinísticas."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "mensagem_cliente",
+                    "resposta_agente"
+                ],
+                "title": "RunRequest",
+                "description": "Entrada de POST /run."
+            },
+            "RunResponse": {
+                "properties": {
+                    "task_id": {
+                        "type": "string",
+                        "title": "Task Id"
+                    },
+                    "status": {
+                        "type": "string",
+                        "const": "pending",
+                        "title": "Status",
+                        "default": "pending"
+                    },
+                    "status_url": {
+                        "type": "string",
+                        "title": "Status Url"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "task_id",
+                    "status_url"
+                ],
+                "title": "RunResponse"
+            },
+            "StatusResponse": {
+                "properties": {
+                    "task_id": {
+                        "type": "string",
+                        "title": "Task Id"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "done",
+                            "error"
+                        ],
+                        "title": "Status"
+                    },
+                    "criado_em": {
+                        "type": "string",
+                        "title": "Criado Em"
+                    },
+                    "concluido_em": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Concluido Em"
+                    },
+                    "duracao_s": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Duracao S"
+                    },
+                    "resultado": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AuditoriaOutput"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "modo": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "llm",
+                                    "regras"
+                                ]
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Modo"
+                    },
+                    "erro": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Erro"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "task_id",
+                    "status",
+                    "criado_em"
+                ],
+                "title": "StatusResponse"
+            },
+            "ValidationError": {
+                "properties": {
+                    "loc": {
+                        "items": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
+                        },
+                        "type": "array",
+                        "title": "Location"
+                    },
+                    "msg": {
+                        "type": "string",
+                        "title": "Message"
+                    },
+                    "type": {
+                        "type": "string",
+                        "title": "Error Type"
+                    },
+                    "input": {
+                        "title": "Input"
+                    },
+                    "ctx": {
+                        "type": "object",
+                        "title": "Context"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "loc",
+                    "msg",
+                    "type"
+                ],
+                "title": "ValidationError"
+            }
+        }
+    }
+}

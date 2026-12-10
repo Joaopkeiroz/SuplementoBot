@@ -1,0 +1,425 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Agente 1 — SuplementoBot",
+        "description": "Atendimento ao cliente de uma loja de suplementos (catálogo, promoções, RAG e memória por sessão).",
+        "version": "0.3.0"
+    },
+    "paths": {
+        "/run": {
+            "post": {
+                "summary": "Run",
+                "operationId": "run_run_post",
+                "parameters": [
+                    {
+                        "name": "x-api-key",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "X-Api-Key"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RunRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RunResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/status/{task_id}": {
+            "get": {
+                "summary": "Status",
+                "operationId": "status_status__task_id__get",
+                "parameters": [
+                    {
+                        "name": "task_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Task Id"
+                        }
+                    },
+                    {
+                        "name": "x-api-key",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "X-Api-Key"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StatusResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/health": {
+            "get": {
+                "summary": "Health",
+                "operationId": "health_health_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": true,
+                                    "type": "object",
+                                    "title": "Response Health Health Get"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "AtendimentoOutput": {
+                "properties": {
+                    "categoria": {
+                        "type": "string",
+                        "enum": [
+                            "produto",
+                            "preço",
+                            "disponibilidade",
+                            "promoção",
+                            "uso",
+                            "saúde",
+                            "outro"
+                        ],
+                        "title": "Categoria",
+                        "description": "Categoria da mensagem do cliente."
+                    },
+                    "produto_mencionado": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Produto Mencionado",
+                        "description": "Nome do suplemento mencionado ou null."
+                    },
+                    "resposta": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Resposta",
+                        "description": "Resposta clara, educada e objetiva para o cliente."
+                    },
+                    "informacoes_insuficientes": {
+                        "type": "boolean",
+                        "title": "Informacoes Insuficientes",
+                        "description": "True se faltam informações confirmadas para responder."
+                    },
+                    "necessita_atendente": {
+                        "type": "boolean",
+                        "title": "Necessita Atendente",
+                        "description": "True se a solicitação precisa de um atendente humano."
+                    },
+                    "fontes_consultadas": {
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "catalogo",
+                                "promocoes",
+                                "marcas",
+                                "base_conhecimento",
+                                "nenhuma"
+                            ]
+                        },
+                        "type": "array",
+                        "title": "Fontes Consultadas",
+                        "description": "Fontes realmente consultadas; ['nenhuma'] se nenhuma."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "categoria",
+                    "produto_mencionado",
+                    "resposta",
+                    "informacoes_insuficientes",
+                    "necessita_atendente",
+                    "fontes_consultadas"
+                ],
+                "title": "AtendimentoOutput",
+                "description": "Saída validada de qualquer agente de atendimento."
+            },
+            "HTTPValidationError": {
+                "properties": {
+                    "detail": {
+                        "items": {
+                            "$ref": "#/components/schemas/ValidationError"
+                        },
+                        "type": "array",
+                        "title": "Detail"
+                    }
+                },
+                "type": "object",
+                "title": "HTTPValidationError"
+            },
+            "RunRequest": {
+                "properties": {
+                    "mensagem": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "minLength": 1,
+                        "title": "Mensagem",
+                        "description": "Mensagem do cliente."
+                    },
+                    "session_id": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "minLength": 1,
+                        "title": "Session Id",
+                        "description": "Identificador da conversa (ex.: chat_id do Telegram). Mesmo session_id = mesma memória."
+                    },
+                    "modo": {
+                        "type": "string",
+                        "enum": [
+                            "unico",
+                            "conhecimento",
+                            "dados"
+                        ],
+                        "title": "Modo",
+                        "description": "unico = agente com todas as ferramentas (padrão); conhecimento = só RAG + memória; dados = só catálogo/promoções.",
+                        "default": "unico"
+                    },
+                    "salvar_pergunta_na_memoria": {
+                        "type": "boolean",
+                        "title": "Salvar Pergunta Na Memoria",
+                        "description": "Só vale para modo 'dados'. Use false quando a mesma mensagem também for enviada ao modo 'conhecimento'.",
+                        "default": true
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "mensagem",
+                    "session_id"
+                ],
+                "title": "RunRequest",
+                "description": "Entrada de POST /run."
+            },
+            "RunResponse": {
+                "properties": {
+                    "task_id": {
+                        "type": "string",
+                        "title": "Task Id"
+                    },
+                    "status": {
+                        "type": "string",
+                        "const": "pending",
+                        "title": "Status",
+                        "default": "pending"
+                    },
+                    "status_url": {
+                        "type": "string",
+                        "title": "Status Url",
+                        "description": "Caminho para consultar o andamento."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "task_id",
+                    "status_url"
+                ],
+                "title": "RunResponse",
+                "description": "Resposta imediata (202 Accepted) de POST /run."
+            },
+            "StatusResponse": {
+                "properties": {
+                    "task_id": {
+                        "type": "string",
+                        "title": "Task Id"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "done",
+                            "error"
+                        ],
+                        "title": "Status"
+                    },
+                    "criado_em": {
+                        "type": "string",
+                        "title": "Criado Em"
+                    },
+                    "concluido_em": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Concluido Em"
+                    },
+                    "duracao_s": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Duracao S"
+                    },
+                    "resultado": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AtendimentoOutput"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "ferramentas": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "additionalProperties": true,
+                                    "type": "object"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Ferramentas"
+                    },
+                    "erro": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Erro"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "task_id",
+                    "status",
+                    "criado_em"
+                ],
+                "title": "StatusResponse",
+                "description": "Resposta de GET /status/{task_id}."
+            },
+            "ValidationError": {
+                "properties": {
+                    "loc": {
+                        "items": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
+                        },
+                        "type": "array",
+                        "title": "Location"
+                    },
+                    "msg": {
+                        "type": "string",
+                        "title": "Message"
+                    },
+                    "type": {
+                        "type": "string",
+                        "title": "Error Type"
+                    },
+                    "input": {
+                        "title": "Input"
+                    },
+                    "ctx": {
+                        "type": "object",
+                        "title": "Context"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "loc",
+                    "msg",
+                    "type"
+                ],
+                "title": "ValidationError"
+            }
+        }
+    }
+}
